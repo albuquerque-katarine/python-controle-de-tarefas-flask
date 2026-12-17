@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Tarefas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>    
+    <div class="page">
+        <header class="header">
+            <h1>Gerenciador de Tarefas</h1>
+        </header>
+        <main class="container">
+            {% if tarefa %}
+            <form action="{{ url_for('editar', id=tarefa.id) }}" method="POST" class="formulario">                
+                
+                <h2>Editar a tarefa "{{ tarefa.titulo }}"</h2>
+                
+                <input type="text" name="titulo" value="{{ tarefa.titulo }}" placeholder="Título" required>
+                <textarea name="descricao" placeholder="Descreva a tarefa...">{{ tarefa.descricao }}</textarea>
+                <select name="status">
+                    <option value="">Selecione o status...</option>
+                    <option value="PENDENTE" {% if tarefa.status == 'PENDENTE' %}selected{% endif %}>Pendente</option>
+                    <option value="EM_ANDAMENTO" {% if tarefa.status == 'EM_ANDAMENTO' %}selected{% endif %}>Em andamento</option>
+                    <option value="CONCLUIDA" {% if tarefa.status == 'CONCLUIDA' %}selected{% endif %}>Concluída</option>
+                </select>
+                <select name="prioridade">
+                    <option value="">Selecione a prioridade...</option>
+                    <option value="BAIXA" {% if tarefa.prioridade == 'BAIXA' %}selected{% endif %}>Baixa</option>
+                    <option value="MEDIA" {% if tarefa.prioridade == 'MEDIA' %}selected{% endif %}>Média</option>
+                    <option value="ALTA" {% if tarefa.prioridade == 'ALTA' %}selected{% endif %}>Alta</option>
+                </select>
+                <div class="acoes">
+                    <button type="submit">Salvar alterações</button>
+                    <a class="link-voltar" href="{{ url_for('inicio') }}">Voltar</a>
+                </div>    
+            </form>
+            {% else %}
+                <p>Tarefa não encontrada.</p>
+                <a class="link-voltar" href="{{ url_for('inicio') }}">Voltar</a>
+            {% endif %}
+        </main>        
+    </div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Tarefas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="page">
+        <header class="header">
+            <h1>Gerenciador de Tarefas</h1>
+        </header>
+        <main class="container">
+            <section class="dashboard">
+                <article class="dashboard-item">
+                    <h5>Total</h5>
+                    <strong>{% if tarefas %} {{ total }} {% else %} 0 {% endif %}</strong>
+                </article>
+                <article class="dashboard-item">
+                    <h5>Pendentes</h5>
+                    <strong>{% if tarefas %} {{ pendentes }} {% else %} 0 {% endif %}</strong>
+                </article>
+                <article class="dashboard-item">
+                    <h5>Em andamento</h5>
+                    <strong>{% if tarefas %} {{ em_andamento }} {% else %} 0 {% endif %}</strong>
+                </article>
+                <article class="dashboard-item">
+                    <h5>Concluídas</h5>
+                    <strong>{% if tarefas %} {{ concluidas }} {% else %} 0 {% endif %}</strong>
+                </article>
+            </section>
+
+            <h2>Cadastre uma tarefa</h2>    
+            <form action="{{ url_for('cadastrar') }}" method="POST" class="formulario">
+                <input type="text" name="titulo" placeholder="Título" required />
+                <textarea name="descricao" placeholder="Descreva a tarefa..."></textarea>
+                <button type="submit">Cadastrar</button>
+            </form>    
+            <br/>
+
+            <h3>Tarefas cadastradas</h3>            
+            {% if tarefas %}
+                <section class="tarefas">
+                    {% for tarefa in tarefas %}
+                    <article class="tarefas-item">
+                        <div>
+                            <h3 class="cor-titulo {% if tarefa.status == 'CONCLUIDA' %}concluida{% endif %}">{{ tarefa.titulo }}</h3>
+                            <p>{{ tarefa.descricao }}</p>
+                            <h6>Status: <span>{{ tarefa.status }}</span></h6>
+                            <h6>Prioridade: <span>{{ tarefa.prioridade }}</span></h6>
+                        </div>
+                        <div class="acoes">
+                            <a class="editar" href="{{ url_for('editar', id=tarefa.id) }}">Editar</a>
+                            <form action="{{ url_for('excluir', id=tarefa.id) }}" method="POST"
+                                onsubmit="return confirm('Deseja excluir esta tarefa?');">
+                                <button class="excluir" type="submit">Excluir</button>
+                            </form>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </section>    
+            {% else %}
+                <p class="vazio">Nenhuma tarefa cadastrada.</p>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>
