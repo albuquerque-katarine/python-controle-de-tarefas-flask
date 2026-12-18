@@ -155,4 +155,16 @@ def remover_tarefa(id):
     finally:
         if conexao:
             conexao.close()
-    
+
+def filtrar_status(status):
+    conexao = None
+    tarefa = None
+    try:
+        conexao = conectar()
+        tarefa = conexao.execute("SELECT * FROM tarefas WHERE status=? ORDER BY data_criacao DESC", (status,)).fetchall()
+    except sqlite3.Error as erro:
+        print(f"Erro ao selecionar tarefa por status: {erro}")
+    finally:
+        if conexao:
+            conexao.close()
+    return tarefa

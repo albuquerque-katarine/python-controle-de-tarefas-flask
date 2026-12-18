@@ -68,6 +68,25 @@
 
             </form>
 
+            <br/>
+
+            <form action="{{ url_for('inicio') }}" method="GET">
+
+                <label>Selecione o status da tarefa</label>
+
+                <label>Status</label>
+
+                <select name="status" value="{{filtro}}">
+                    <option value="">Selecione um status...</option>                    
+                    <option value="PENDENTE" {% if filtro == 'PENDENTE' %}selected{% endif %}>Pendente</option>
+                    <option value="EM_ANDAMENTO" {% if filtro == 'EM_ANDAMENTO' %}selected{% endif %}>Em andamento</option>
+                    <option value="CONCLUIDA" {% if filtro == 'CONCLUIDA' %}selected{% endif %}>Concluída</option>
+                </select>
+
+                <button type="submit">Filtrar por status</button>
+
+            </form>
+
             <br/><br/>
 
             <h3>Tarefas cadastradas</h3>
@@ -111,12 +130,12 @@
 
                     {% endfor %}
 
-                </section>
+                </section>           
 
             {% else %}
 
                 <p class="vazio">
-                    {% if pesquisa %}
+                    {% if pesquisa or filtro %}
                         Nenhuma tarefa encontrada.
                     {% else %}
                         Nenhuma tarefa cadastrada.
