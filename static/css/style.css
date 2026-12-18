@@ -57,7 +57,8 @@ h5 {
 
 h6, 
 p, 
-a, 
+a,
+label,
 input,
 input::placeholder,
 textarea,
