@@ -1,36 +1,8 @@
 
 from flask import Flask, render_template, request, redirect, url_for
-from database import conectar, criar_tabela
+from database import criar_tabela, listar_tarefas, pesquisar_titulo, tarefas_pendentes, tarefas_em_andamento,tarefas_concluidas, cadastrar_tarefa, editar_tarefa, selecionar_por_id, remover_tarefa
 
 app = Flask(__name__)
-
-def tarefas_pendentes():
-    conexao = conectar()
-    pendentes = conexao.execute("SELECT * FROM tarefas WHERE status=?", ("PENDENTE",)).fetchall()
-    conexao.close()
-
-    total = len(pendentes)
-    return total
-
-def tarefas_em_andamento():
-    conexao = conectar()
-    processamento = conexao.execute("SELECT * FROM tarefas WHERE status=?", ("EM_ANDAMENTO",)).fetchall()
-    conexao.close()
-    total = len(processamento)
-    return total
-
-def tarefas_concluidas():
-    conexao = conectar()
-    concluidas = conexao.execute("SELECT * FROM tarefas WHERE status=?", ("CONCLUIDA",)).fetchall()
-    conexao.close()
-    total = len(concluidas)
-    return total
-
-def pesquisar_titulo(titulo):
-    conexao = conectar()
-    pesquisa = conexao.execute("SELECT * FROM tarefas WHERE titulo LIKE ? ORDER BY data_criacao DESC",('%' + titulo + '%',)).fetchall()
-    conexao.close()
-    return pesquisa
 
 @app.route("/")
 def inicio():
@@ -39,9 +11,7 @@ def inicio():
     if search:
         tarefas = pesquisar_titulo(search)
     else:
-        conexao = conectar()
-        tarefas = conexao.execute("SELECT * FROM tarefas ORDER BY data_criacao DESC").fetchall()
-        conexao.close()
+        tarefas = listar_tarefas()
 
     total_tarefas = len(tarefas)
     pendentes = tarefas_pendentes()
@@ -63,42 +33,27 @@ def inicio():
 def cadastrar():
     titulo = request.form["titulo"]
     descricao = request.form["descricao"]
-
-    conexao = conectar()
-    conexao.execute("INSERT INTO tarefas (titulo, descricao) VALUES (?, ?)",(titulo, descricao))
-    conexao.commit()
-    conexao.close()
+    cadastrar_tarefa(titulo, descricao)    
     return redirect(url_for("inicio"))
 
 
 @app.route("/editar/<int:id>", methods=["GET", "POST"])
-def editar(id):
-    conexao = conectar()
-
+def editar(id):    
     if request.method == "POST":
         titulo = request.form["titulo"]
         descricao = request.form["descricao"]
         status = request.form["status"]
         prioridade = request.form["prioridade"]
 
-        conexao.execute("UPDATE tarefas SET titulo=?, descricao=?, status=?, prioridade=? WHERE id=?",
-            (titulo, descricao, status, prioridade, id)
-        )
-        conexao.commit()
-        conexao.close()
-
+        editar_tarefa(titulo, descricao, status, prioridade, id)
         return redirect(url_for("inicio"))
 
-    tarefa = conexao.execute("SELECT * FROM tarefas WHERE id=?", (id,)).fetchone()
-    conexao.close()
+    tarefa = selecionar_por_id(id)
     return render_template("editar.html", tarefa=tarefa)
 
 @app.route("/excluir/<int:id>", methods=["POST"])
 def excluir(id):
-    conexao = conectar()
-    conexao.execute("DELETE FROM tarefas WHERE id=?", (id,))
-    conexao.commit()
-    conexao.close()
+    remover_tarefa(id)
     return redirect(url_for("inicio"))
 
 if __name__ == "__main__":
